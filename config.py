@@ -6,25 +6,29 @@ from dotenv import load_dotenv
 load_dotenv()
 
 class Config:
-    """Centralized configuration manager following secret-loading precedence."""
+    """Centralized configuration manager supporting dynamic UI overrides."""
     
     def __init__(self):
-        # Precedence: 1. st.secrets, 2. os.environ, 3. .env (via load_dotenv)
-        self.GEMINI_API_KEY = self._get_secret("GEMINI_API_KEY")
+        self.refresh_config()
+
+    def refresh_config(self):
+        """Update configuration from all sources, prioritizing session state overrides."""
         self.DEFAULT_MODEL = self._get_secret("DEFAULT_MODEL", "gemini-2.5-flash")
         
-        # Validate required configs
-        if not self.GEMINI_API_KEY:
-            raise ValueError("CRITICAL: GEMINI_API_KEY is missing. Check .env or Streamlit Secrets.")
+        # Priority: session_state (user input) > st.secrets > os.environ > .env
+        session_key = st.session_state.get("gemini_api_key_override")
+        if session_key:
+            self.GEMINI_API_KEY = session_key
+        else:
+            self.GEMINI_API_KEY = self._get_secret("GEMINI_API_KEY")
 
     def _get_secret(self, key: str, default: str = None) -> str:
         """Helper to fetch secrets with specific precedence."""
-        # 1. Streamlit Secrets (safe check for local/cloud)
+        # 1. Streamlit Secrets (safe check)
         try:
             if key in st.secrets:
                 return st.secrets[key]
         except (FileNotFoundError, Exception):
-            # Streamlit may raise various exceptions if secrets are not configured locally
             pass
         
         # 2 & 3. Env variables / .env file

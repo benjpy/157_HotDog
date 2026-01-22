@@ -9,6 +9,10 @@ class HotDogLogic:
     @staticmethod
     def classify_image(image: Image.Image, method: str = "AI"):
         """analyze image using selected method and return structured result."""
+        # Ensure latest configuration (including potential UI overrides)
+        config.refresh_config()
+        ai_service.reconfigure()
+        
         # Select Service
         service = ai_service if method == "AI" else classic_service
         

@@ -1,0 +1,24 @@
+# AI APP BUILDING STANDARDS (build_v3.txt)
+
+This document builds upon v2, adding standards for robust credential handling and graceful degradation in production-grade AI prototypes.
+
+## 1. DYNAMIC CREDENTIAL HANDLING
+AI applications MUST handle missing or invalid API keys gracefully without crashing the entire system.
+- **Precedence**: Continue following the precedence: `st.secrets` > `os.environ` > `.env`.
+- **UI Interaction**: If no key is found in the system, the application SHOULD provide a UI element (e.g., `st.text_input` with `type="password"`) for the user to provide a key.
+- **Persistence**: User-provided keys SHOULD be stored in `st.session_state` to persist across re-runs but NOT saved to disk/environment unless explicitly requested.
+
+## 2. API KEY VALIDATION
+Application MUST verify credentials before attempting major operations.
+- **Validation Check**: Services should implement a "ping" or "validate" method (e.g., listing models or a token-count call) to confirm key validity.
+- **Visual Feedback**: The UI MUST reflect the validation status (e.g., "AI Online", "Invalid Key", "Accessing Cloud...").
+
+## 3. GRACEFUL DEGRADATION (AI FALLBACK)
+The application SHOULD remain functional even if the primary AI service is inaccessible.
+- **Local Fallback**: If an AI service requires a key that is missing/invalid, the system MUST still offer its local, non-AI capabilities.
+- **Engine Logic**: Business logic MUST check for a "Ready" state of the selected engine before execution.
+- **Clear Communication**: Inform the user why certain features are disabled (e.g., "AI Mode disabled: Please provide a Gemini API Key").
+
+## 4. SESSION STATE HYGIENE
+- Keep sensitive keys out of long-term logs.
+- Clear cached results if a key changes to ensure data consistency with the new credential.

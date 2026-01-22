@@ -6,16 +6,8 @@ This guide will help you deploy the Hotdog Recognition App to GitHub and Streaml
 
 Since I cannot access your GitHub account directly, please follow these steps:
 
-1.  **Create a new repository** on GitHub (e.g., named `157_HotDog`). Keep it public if you want it to be visible.
-2.  **Add the remote** to your local repository:
-    ```bash
-    git remote add origin https://github.com/YOUR_USERNAME/157_HotDog.git
-    ```
-3.  **Push the code:**
-    ```bash
-    git branch -M main
-    git push -u origin main
-    ```
+1.  **Repository Created**: The repository has been successfully created at [https://github.com/benjpy/157_HotDog](https://github.com/benjpy/157_HotDog).
+2.  **Code Pushed**: I have already pushed the current main branch to this repository.
 
 ## 2. Deploy to Streamlit Cloud
 

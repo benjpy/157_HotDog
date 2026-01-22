@@ -26,5 +26,16 @@ A production-quality prototype for determining if an image contains a hotdog, fe
 streamlit run app.py
 ```
 
+## Deployment
+For instructions on how to deploy this app to GitHub and Streamlit Cloud, see [DEPLOYMENT.md](file:///Users/benjaminjoffe/Documents/Code/157_HotDog/DEPLOYMENT.md).
+
+## Architecture
+- `app.py`: Streamlit entry point and UI.
+- `logic.py`: Image processing and session state logic.
+- `ai_service.py`: Google Gemini 2.5 Flash integration.
+- `classic_service.py`: Local ImageNet (PyTorch) integration.
+- `config.py`: Configuration and secret management.
+- `utils.py`: Timing and cost calculation utilities.
+
 ## Security
-A security audit has been performed and documented in `security_audit.txt`. All secrets are managed via environment variables and Streamlit secrets.
+A security audit was performed and documented in `security_audit.txt` (local only). Secrets are managed via environment variables and Streamlit secrets.

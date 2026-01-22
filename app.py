@@ -47,15 +47,43 @@ def init_app():
 def main():
     init_app()
     
-    st.title("🌭 Hotdog Recognition")
+    st.title("🌭 Hotdog or Not?")
     st.markdown("Choose your engine and upload an image to start the analysis.")
 
-    # Sidebar stats
+    # Sidebar stats & Config
     with st.sidebar:
         st.header("📊 Session Statistics")
         st.metric("Images Processed", st.session_state.get("images_processed", 0))
         st.metric("Total API Cost", f"${st.session_state.get('total_cost', 0.0):.4f}")
         
+        st.divider()
+        st.header("🔑 Configuration")
+        
+        # Check system key
+        from config import config
+        from ai_service import ai_service
+        
+        system_key_exists = bool(config._get_secret("GEMINI_API_KEY"))
+        
+        if not system_key_exists and "gemini_api_key_override" not in st.session_state:
+            st.warning("No Gemini API Key found in system secrets.")
+            new_key = st.text_input("Enter Gemini API Key", type="password", help="Get one at https://aistudio.google.com/")
+            if st.button("🔓 Unlock AI Features"):
+                if ai_service.validate_key(new_key):
+                    st.session_state.gemini_api_key_override = new_key
+                    st.success("Key validated! AI features unlocked.")
+                    st.rerun()
+                else:
+                    st.error("Invalid API Key. Please check and try again.")
+        elif "gemini_api_key_override" in st.session_state:
+            st.success("Using User-Provided Key")
+            if st.button("🗑️ Clear Provided Key"):
+                del st.session_state.gemini_api_key_override
+                st.rerun()
+        else:
+            st.success("✅ System API Key Active")
+
+        st.divider()
         if st.button("🧹 Reset Session"):
             keys_to_keep = ["total_tokens", "total_cost", "images_processed"]
             for key in list(st.session_state.keys()):
@@ -67,13 +95,25 @@ def main():
     uploaded_file = st.file_uploader("Upload Image", type=["jpg", "jpeg", "png", "webp"])
     
     # Engine Selection
+    from config import config
+    ai_available = bool(config.GEMINI_API_KEY)
+    
+    options = ["AI (Gemini 2.5 Flash)", "Local (MobileNetV2)"]
+    index = 1 if not ai_available else 0
+    
     method_select = st.radio(
         "Recognition Engine",
-        ["AI (Gemini 2.5 Flash)", "Local (MobileNetV2)"],
+        options,
+        index=index,
         horizontal=True,
-        help="AI uses cloud-based Gemini. Local uses local ImageNet model (Stable PyTorch backend)."
+        help="AI uses cloud-based Gemini. Local uses local ImageNet model (Stable PyTorch backend).",
+        disabled=not ai_available
     )
-    method = "AI" if "AI" in method_select else "Classic"
+    
+    if not ai_available:
+        st.info("💡 **AI Engine Offline**: Provide a Gemini API key in the sidebar to unlock Cloud features.")
+    
+    method = "AI" if "AI" in method_select and ai_available else "Classic"
 
     if uploaded_file:
         image = Image.open(uploaded_file)

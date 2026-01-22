@@ -1,0 +1,7 @@
+streamlit
+pillow
+python-dotenv
+google-generativeai
+transformers
+torch
+numpy
